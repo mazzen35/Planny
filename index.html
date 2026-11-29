@@ -1296,7 +1296,7 @@ document.addEventListener('click',async e=>{
   else if(a==='rmbusy'){p.busy.splice(+b.dataset.i,1);save();render()}
   else if(a==='addpause'){const s=todayISO();p.pauses.push({from:s,to:addDays(s,6)});save();render()}
   else if(a==='rmpause'){p.pauses.splice(+b.dataset.i,1);save();render()}
-  else if(a==='wstep'){const si=+el.dataset.i;if(si>=1&&si<=3&&si!==wz){wz=si;render();window.scrollTo(0,0)}}
+  else if(a==='wstep'){const si=+b.dataset.i;if(si>=1&&si<=3&&si!==wz){wz=si;render();window.scrollTo(0,0)}}
   else if(a==='wnext'){wz=Math.min(3,wz+1);render();window.scrollTo(0,0)}
   else if(a==='wback'){wz=Math.max(1,wz-1);render();window.scrollTo(0,0)}
   else if(a==='mkprompt'){
