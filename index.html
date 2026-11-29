@@ -127,6 +127,8 @@ nav{position:fixed;inset-inline:0;bottom:0;background:var(--card);border-top:1px
 #sheet{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}#sheet.on{display:flex}
 #sheet .sh{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:20px 20px 28px}
 .stepper li.on span{color:var(--acc);background:var(--acc-ink)}
+.stepper li button{display:flex;align-items:center;gap:8px;flex:1;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-align:start}
+.stepper li button:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 
 .lk{margin-top:8px}.lk input{width:100%}
 .badges{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.bdg{padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:var(--mut);font-size:14px;opacity:.7}.bdg.on{background:var(--soft);color:var(--ink);border-color:var(--acc);opacity:1;font-weight:600}
@@ -765,7 +767,7 @@ function evCard(e,isToday,last){
   const n0=nowMin(),cur=isToday&&e.start<=n0&&n0<e.end&&st!=='d';
   const node='<button class="mk mk-d node'+(justMarked===e.key&&st==='d'?' stamp':'')+'" data-act="mark" data-k="'+esc(e.key)+'" data-v="d" aria-pressed="'+(st==='d')+'" aria-label="'+esc(t('done'))+'" title="'+esc(t('done'))+'">✔</button>';
   const seg=last?'':'<svg class="seg" viewBox="0 0 44 100" preserveAspectRatio="none" aria-hidden="true"><path d="M22 0C40 30 4 70 22 100" vector-effect="non-scaling-stroke"/></svg>';
-  return '<article data-evk="'+esc(e.key)+'" class="ev'+(e.sub.sec==='quran'?' sq':'')+(st?' st-'+st:'')+(e.missed&&!st?' is-missed':'')+(past?' past':'')+(cur?' cur':'')+(last?' last':'')+'" style="--sc:'+sec.color+'"><div class="gut">'+seg+node+'</div><div class="bd"><div class="tm"><b>'+fmtTime(e.start,L)+'</b><span>– '+fmtTime(e.end,L)+'</span><i>'+fmtDur(dur,L)+'</i>'+(cur?'<em class="here">'+t('youHere')+'</em>':'')+'</div><div class="sn">'+icon(e.sub.sec)+'<span>'+esc(pick(e.sub.name,L))+'</span>'+(e.missed&&!st?'<em class="badge">'+t('missed')+'</em>':'')+(e.moved?'<em class="badge">'+t('movedB')+'</em>':'')+(e.short?'<em class="badge">'+t('shortB')+'</em>':'')+'</div><div class="tt">'+esc(evTitle(e))+'</div><div class="mks">'+mk('h',t('half'),'½')+mk('n',t('no'),'✘')+'<button class="mk tmr" data-act="timer" data-k="'+esc(e.key)+'" aria-label="'+esc(t('startTimer'))+'" title="'+esc(t('startTimer'))+'">⏱</button></div></div>'+'<details class="evd" data-k="'+esc(e.key)+'"'+(EVOPEN.has(e.key)||movingKey===e.key?' open':'')+'><summary>'+t('details')+'</summary>'+evDetails(e)+'</details>'+'</article>';
+  return '<article data-evk="'+esc(e.key)+'" class="ev'+(e.sub.sec==='quran'?' sq':'')+(st?' st-'+st:'')+((e.missed&&!st)||past?' is-missed':'')+(past?' past':'')+(cur?' cur':'')+(last?' last':'')+'" style="--sc:'+sec.color+'"><div class="gut">'+seg+node+'</div><div class="bd"><div class="tm"><b>'+fmtTime(e.start,L)+'</b><span>– '+fmtTime(e.end,L)+'</span><i>'+fmtDur(dur,L)+'</i>'+(cur?'<em class="here">'+t('youHere')+'</em>':'')+'</div><div class="sn">'+icon(e.sub.sec)+'<span>'+esc(pick(e.sub.name,L))+'</span>'+((e.missed&&!st)||past?'<em class="badge">'+t('missed')+'</em>':'')+(e.moved?'<em class="badge">'+t('movedB')+'</em>':'')+(e.short?'<em class="badge">'+t('shortB')+'</em>':'')+'</div><div class="tt">'+esc(evTitle(e))+'</div><div class="mks">'+mk('h',t('half'),'½')+mk('n',t('no'),'✘')+'<button class="mk tmr" data-act="timer" data-k="'+esc(e.key)+'" aria-label="'+esc(t('startTimer'))+'" title="'+esc(t('startTimer'))+'">⏱</button></div></div>'+'<details class="evd" data-k="'+esc(e.key)+'"'+(EVOPEN.has(e.key)||movingKey===e.key?' open':'')+'><summary>'+t('details')+'</summary>'+evDetails(e)+'</details>'+'</article>';
 }
 function polar(a,r){const x=a*Math.PI/180;return [120+r*Math.sin(x),120-r*Math.cos(x)]}
 function ang(m){return ((m-720)/1440*360+360)%360}
@@ -993,7 +995,7 @@ function vProgress(P){
 const DUR=[15,20,30,40,45,60,90];
 function selHtml(opts,val,attrs,lab){return '<select '+attrs+' aria-label="'+esc(lab)+'">'+opts.map(o=>'<option value="'+o[0]+'"'+(String(o[0])===String(val)?' selected':'')+'>'+o[1]+'</option>').join('')+'</select>'}
 function dayCbs(name,arr,extra){const L=S.lang;return '<div class="dcb">'+[0,1,2,3,4,5,6].map(d=>'<label><input type="checkbox" '+(extra||'data-f="'+name+'"')+' value="'+d+'"'+(arr.includes(d)?' checked':'')+'><span>'+DAYS[L][d].slice(0,3)+'</span></label>').join('')+'</div>'}
-function stepper(){return '<ol class="stepper">'+[1,2,3].map(i=>'<li class="'+(i===wz?'on':i<wz?'dn':'')+'"><span>'+i+'</span>'+t('st'+i)+'</li>').join('')+'</ol>'}
+function stepper(){return '<ol class="stepper">'+[1,2,3].map(i=>'<li class="'+(i===wz?'on':i<wz?'dn':'')+'"><button type="button" data-act="wstep" data-i="'+i+'"'+(i===wz?' aria-current="step"':'')+' aria-label="'+esc(t('st'+i))+'"><span aria-hidden="true">'+i+'</span>'+t('st'+i)+'</button></li>').join('')+'</ol>'}
 function navBtns(){return '<div class="wnav">'+(wz>1?'<button class="ghost" data-act="wback">'+t('back')+'</button>':'<span></span>')+(wz<3?'<button class="primary sm" data-act="wnext">'+t('next')+'</button>':'')+'</div>'}
 function step1(){
   const p=S.profile;
@@ -1294,6 +1296,7 @@ document.addEventListener('click',async e=>{
   else if(a==='rmbusy'){p.busy.splice(+b.dataset.i,1);save();render()}
   else if(a==='addpause'){const s=todayISO();p.pauses.push({from:s,to:addDays(s,6)});save();render()}
   else if(a==='rmpause'){p.pauses.splice(+b.dataset.i,1);save();render()}
+  else if(a==='wstep'){const si=+el.dataset.i;if(si>=1&&si<=3&&si!==wz){wz=si;render();window.scrollTo(0,0)}}
   else if(a==='wnext'){wz=Math.min(3,wz+1);render();window.scrollTo(0,0)}
   else if(a==='wback'){wz=Math.max(1,wz-1);render();window.scrollTo(0,0)}
   else if(a==='mkprompt'){
