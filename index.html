@@ -1,6 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Planny</title>
+<meta name="description" content="Planny: تطبيق ويب لتخطيط المذاكرة اليومي — جدول حصص مبني على معاد صحيانك ونومك وشغلك ومواعيدك، مع مؤقت للحصص وإحصائيات وستريك وبطاقات مراجعة. بدون حسابات ويشتغل أوفلاين.">
+<meta property="og:title" content="Planny — خطّط مذاكرتك اليومية">
+<meta property="og:description" content="جدول مذاكرة يومي حول نومك وشغلك ومواعيدك، مؤقت حصص، إحصائيات وستريك، وبطاقات مراجعة — بدون حسابات ويشتغل أوفلاين.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mazzen35.github.io/Planny/">
+<meta property="og:image" content="https://mazzen35.github.io/Planny/icon-512.png">
+<meta property="og:locale" content="ar_EG">
+<meta name="twitter:card" content="summary">
 <meta name="theme-color" content="#1e3fae"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Planny">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -725,7 +733,7 @@ function quizPrompt(e){
 function evDetails(e){
   const L=S.lang,s=e.sub;let h='';
   if(e.reviewPages)h+='<p class="note">'+esc(t('revPages',{a:e.reviewPages[0],b:e.reviewPages[1]}))+'</p>';
-  if(e.recap&&0){}
+  
   h+='<ol class="steps">'+stepsFor(s,e,L).map(x=>'<li>'+esc(x.text)+' <span class="mn">'+fmtDur(x.min,L)+'</span></li>').join('')+'</ol>';
   if(s.kind==='workout'&&e.topics&&e.topics[0]&&e.topics[0].ex){
     h+='<p class="sub">'+esc(t('exTitle'))+'</p><ul class="ex">'+e.topics[0].ex.map(x=>'<li><span>'+esc(L==='ar'?x[1]:x[0])+'</span><b>'+esc(x[2])+'</b><a href="'+ytLink(x[0])+'" target="_blank" rel="noopener" aria-label="video">▶</a></li>').join('')+'</ul>';
