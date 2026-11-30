@@ -196,6 +196,7 @@ details summary{cursor:pointer}
 .sylr{margin:6px 0}.sylr input{flex:1}
 
 /* sheets (prototype bottom sheets) */
+#coach{position:fixed;left:10px;right:10px;bottom:70px;max-width:540px;margin:0 auto;z-index:9;background:#14213d;color:#f6f1e4;border-radius:16px;padding:12px 14px;box-shadow:0 8px 28px rgba(20,33,61,.35);display:none}#coach.on{display:block}#coach p{margin:0 0 8px;font-size:14px;line-height:1.55}#coach .cn{font-size:12px;opacity:.75;margin:0 0 4px}#coach .row{display:flex;gap:8px;align-items:center;justify-content:space-between}#coach button{background:#f6f1e4;color:#14213d;border:0;border-radius:10px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}#coach button.g{background:transparent;color:#f6f1e4;border:1px solid rgba(246,241,228,.5)}#coach button.l{background:transparent;color:#f6f1e4;text-decoration:underline;padding:8px 4px}.coachhl{outline:3px solid #f0a24a!important;outline-offset:3px;border-radius:12px}
 #sheet{position:fixed;inset:0;background:rgba(20,33,61,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
 #sheet.on{display:flex}
 #sheet .sh{background:var(--card);width:100%;max-width:520px;max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;border-top:1px solid var(--line);padding:8px 18px 22px;box-shadow:0 -12px 32px rgba(20,33,61,.16)}
@@ -763,7 +764,7 @@ let wl=null;function wlOn(){try{if(navigator.wakeLock&&navigator.wakeLock.reques
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&timer&&!timer.done)wlOn()});
 let draft={name:'',goal:'',n:3,m:30,prompt:'',paste:'',sylOn:false,syl:[]};
 function guessLang(){try{return (navigator.language||'en').toLowerCase().startsWith('ar')?'ar':'en'}catch(e){return 'en'}}
-function fresh(){return {v:1,lang:guessLang(),theme:'auto',profile:defaultProfile(),subjects:[],status:{},notes:{},moves:{},mini:{},reflect:{},actual:{},topicSrc:{},lightDays:{},videoLang:'app',name:'',nameDone:false,fc:{},pomo:false,welcomed:false,notify:false,lastBackup:'',builtAt:'',snooze:'',built:false,hideInstall:false,commit:{},locked:{},guideDone:false}}
+function fresh(){return {v:1,lang:guessLang(),theme:'auto',profile:defaultProfile(),subjects:[],status:{},notes:{},moves:{},mini:{},reflect:{},actual:{},topicSrc:{},lightDays:{},videoLang:'app',name:'',nameDone:false,fc:{},pomo:false,welcomed:false,notify:false,lastBackup:'',builtAt:'',snooze:'',built:false,hideInstall:false,commit:{},locked:{},guideDone:false,coachSeen:{}}}
 function norm(j){const f=fresh();const o={...f,...j};o.profile={...f.profile,...(j.profile||{})};['busy','pauses','seasons'].forEach(k=>{if(!Array.isArray(o.profile[k]))o.profile[k]=[]});o.status=o.status||{};o.notes=o.notes||{};['moves','mini','reflect','fc','actual','topicSrc','lightDays'].forEach(k=>{o[k]=o[k]||{}});return o}
 function load(){try{const j=JSON.parse(localStorage.getItem('planny.v1'));if(j&&j.v===1&&j.profile)return norm(j)}catch(e){}return fresh()}
 function save(){try{localStorage.setItem('planny.v1',JSON.stringify(S))}catch(e){}}
@@ -1296,6 +1297,67 @@ function guideHtml(){const L=S.lang,n=5,last=gi===n-1;
   return sheetTop(t('gdT'))+'<h3>'+(gi+1)+'/'+n+' · '+t('gd'+(gi+1)+'t')+'</h3><p class="lead">'+t('gd'+(gi+1))+'</p><div style="text-align:center;margin:10px 0">'+dots+'</div><div class="row wrap">'+(gi>0?'<button class="ghost" data-act="gback">'+t('gdBack')+'</button>':'<button class="link" data-act="closesheet">'+t('gdSkip')+'</button>')+'<button class="primary" data-act="'+(last?'closesheet':'gnext')+'">'+t(last?'gdDone':'gdNext')+'</button></div>';
 }
 function openGuide(i){gi=i||0;const el=document.getElementById('sheet');el.innerHTML='<div class="sh">'+guideHtml()+'</div>';el.classList.add('on')}
+
+const COACH={
+welcome:[
+['.seg.col',0,'اختار خطة بداية. كل خطة فيها مواد جاهزة مناسبة لهدفك. اضغط على اللي تشبهك، وتقدر تغيّر المواد بعدين.','Pick a starting plan. Each one comes with ready-made subjects for a goal. Tap the one that fits you. You can change the subjects later.'],
+['#nm_in',0,'اكتب اسمك لو حابب. بيظهر في التحية بس، ومحفوظ على جهازك ومش بيتبعت لحد. تقدر تسيبه فاضي.','Type your name if you like. It only appears in the greeting and stays on your device. You can leave it empty.'],
+['details',0,'افتح دي لو مواعيدك مختلفة: وقت الصحيان والنوم والشغل. الجلسات بتتحط في الوقت الفاضي بس. لو سيبتها هتشتغل بالأوقات الافتراضية.','Open this if your hours differ: wake, sleep and work times. Sessions only go in your free time. If you skip it, the defaults are used.'],
+['[data-act=wlgo]',0,'اضغط ابدأ وPlanny هيبني الجدول ويفتح صفحة اليوم على طول. ممكن تعدّل أي حاجة بعدين من الإعداد.','Tap Start and Planny builds your schedule and opens Today. You can change anything later in Setup.'],
+['[data-act=wlmore]',0,'عايز تختار موادك بنفسك وتضبط كل التفاصيل؟ اضغط هنا، وهنمشي معاك خطوة خطوة.','Want to pick your own subjects and tune the details? Tap here and I will walk you through it.']],
+w1:[
+['input[data-f=start]',0,'أول يوم في الخطة. سيبه على اليوم أو بكرة، أو اختار تاريخ تاني لو هتبدأ بعدين.','The first day of your plan. Keep today or tomorrow, or pick a later date.'],
+['input[data-f=weeks]',0,'طول الخطة بالأسابيع، من ٤ لـ ٢٦. الجدول بيتبني لحد آخر أسبوع.','How long the plan runs, 4 to 26 weeks. The schedule is built up to the last week.'],
+['input[data-f=wake]',0,'وقت صحيانك. مفيش جلسات قبله.','When you wake up. No sessions before it.'],
+['input[data-f=sleep]',0,'وقت نومك. مفيش جلسات بعده.','When you go to sleep. No sessions after it.'],
+['input[data-f=workStart]',0,'بداية شغلك. الوقت بين بداية ونهاية الشغل مش بيتحط فيه جلسات في أيام الشغل.','When work starts. Work hours are kept free of sessions on your work days.'],
+['input[data-f=workEnd]',0,'نهاية شغلك.','When work ends.'],
+['input[data-f=commute]',0,'وقت مشوار واحد للشغل بالدقايق. بيتحسب رايح وراجع كوقت مش متاح.','Minutes for one trip to work. Counted both ways as unavailable time.'],
+['input[data-f=windDown]',0,'دقايق راحة بعد ما توصل البيت قبل ما تبدأ أي جلسة.','Minutes to rest after you get home before any session starts.'],
+['.dcb',0,'أيام شغلك. علّم الأيام اللي بتشتغل فيها.','Your work days. Tick the days you work.'],
+['.dcb',1,'أيام الراحة. مفيش جلسات فيها خالص.','Rest days. No sessions at all on these days.'],
+['[data-act=addbusy]',0,'عندك موعد ثابت (كورس، تمرين، مشوار)؟ اضغط إضافة، اكتب الاسم والوقت والأيام وهيتشال من الوقت المتاح.','Have a fixed commitment (a class, gym, errand)? Tap add, enter the name, time and days. It is removed from your free time.'],
+['[data-act=addpause]',0,'هتسافر أو عندك فترة مشغولة؟ ضيف فترة إيقاف وPlanny بيوقف الجدول فيها.','Travelling or busy for a while? Add a pause and the schedule skips those dates.'],
+['[data-act=addseason]',0,'مواعيدك بتتغير في فترة معينة (زي رمضان)؟ ضيف فترة بمواعيد مختلفة.','Do your hours change for a period (like Ramadan)? Add a season with different times.'],
+['[data-act=wnext]',0,'خلصت؟ اضغط التالي لاختيار المواد.','Done? Tap Next to choose subjects.']],
+w2:[
+['#qs',0,'دور على مادة بالاسم.','Search for a subject by name.'],
+['.tpls',0,'أو ابدأ بحزمة جاهزة. بتعلّم مجموعة مواد مرة واحدة.','Or start from a ready pack. It ticks a set of subjects at once.'],
+['details.sec',0,'افتح قسم وعلّم المواد اللي عايزها.','Open a section and tick the subjects you want.'],
+['.crs.on .ctl',0,'لكل مادة: كام مرة في الأسبوع، ومدة الجلسة، والوقت المفضل (صبح أو مساء).','For each subject: times per week, session length and preferred time (morning or evening).'],
+['.crs.on .lk',0,'ممكن تضيف رابط الكورس بتاعك، وتاريخ امتحان لو في. وهيظهر لك العد التنازلي.','You can add your course link and an exam date. Planny shows a countdown.'],
+['[data-act=wnext]',0,'اضغط التالي لما تخلص.','Tap Next when you are done.']],
+w3:[
+['input[data-name]',0,'اسمك للتحية، اختياري.','Your name for the greeting, optional.'],
+['input[name=pace]',0,'السرعة: خفيف، عادي، أو مكثّف. بتغيّر عدد وطول الجلسات.','Pace: light, standard or intense. It changes how many sessions and how long.'],
+['.cap',0,'ده بيقارن المطلوب بالوقت المتاح عندك. لو أحمر قلّل المواد أو خفّف السرعة.','This compares what you asked for with the time you have. If it is red, drop a subject or lower the pace.'],
+['[data-act=build]',0,'اضغط ابنِ خطتي. هتفتح صفحة اليوم وتبدأ.','Tap Build my plan. Today opens and you can start.']]
+};
+let coach=null;
+function coachPhase(){if(view!=='setup')return null;if(!S.welcomed&&!S.built&&!S.subjects.length)return 'welcome';return 'w'+wz}
+function coachSteps(){const ph=coachPhase();if(!ph)return [];return COACH[ph].filter(x=>document.querySelectorAll(x[0])[x[1]])}
+function coachEl(){let e=document.getElementById('coach');if(!e){e=document.createElement('div');e.id='coach';e.setAttribute('role','dialog');document.body.appendChild(e)}return e}
+function coachClear(){document.querySelectorAll('.coachhl').forEach(x=>x.classList.remove('coachhl'))}
+function coachClose(mark){const ph=coach&&coach.phase;coachClear();const e=document.getElementById('coach');if(e)e.classList.remove('on');coach=null;if(mark&&ph){S.coachSeen=S.coachSeen||{};S.coachSeen[ph]=1;save()}}
+function coachStart(i){const ph=coachPhase();if(!ph)return;coach={phase:ph,i:i||0};coachApply(true)}
+function coachApply(scroll){
+  if(!coach)return;const ph=coachPhase();if(ph!==coach.phase){coachClose(false);return}
+  const st=coachSteps();if(!st.length){coachClose(false);return}
+  if(coach.i>=st.length)coach.i=st.length-1;
+  const x=st[coach.i],L=S.lang,el=document.querySelectorAll(x[0])[x[1]];
+  coachClear();let tg=el;if(/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName))tg=el.closest('label,.seg,section')||el;if(el.matches('input[name=pace]'))tg=el.closest('section');tg.classList.add('coachhl');
+  if(scroll)tg.scrollIntoView({block:'center',behavior:'smooth'});
+  const last=coach.i===st.length-1,c=coachEl();
+  c.innerHTML='<p class="cn">'+t('gdT')+' · '+(coach.i+1)+'/'+st.length+'</p><p>'+(L==='ar'?x[2]:x[3])+'</p><div class="row"><button class="l" data-act="cclose">'+t('gdSkip')+'</button><span style="display:flex;gap:8px">'+(coach.i>0?'<button class="g" data-act="cback">'+t('gdBack')+'</button>':'')+'<button data-act="'+(last?'cdone':'cnext')+'">'+t(last?'gdDone':'gdNext')+'</button></span></div>';
+  c.classList.add('on');
+}
+function coachAuto(){
+  const ph=coachPhase();
+  if(coach&&ph!==coach.phase)coachClose(false);
+  if(!ph){if(coach)coachClose(false);return}
+  if(coach){coachApply(false);return}
+  if(!S.built&&!(S.coachSeen||{})[ph])coachStart(0);
+}
 function greet(){const n=(S.name||'').trim();if(!n)return '';const h=new Date().getHours();return t(h<12?'gMorn':h<17?'gDay':'gEve',{n:esc(n)})}
 function nameScreen(){
   return '<svg class="wring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="44" class="wt"/><circle cx="60" cy="60" r="44" class="wa" style="stroke:#1e3fae;stroke-dasharray:140 276;--o:0;animation-delay:.1s" transform="rotate(-90 60 60)"/></svg><h2>'+t('nmT')+'</h2><section class="card"><label class="fl2"><span class="q">'+t('nmQ')+'</span><input type="text" id="nm_in" data-name autocomplete="given-name" maxlength="30" placeholder="'+esc(t('nmPh'))+'" value="'+esc(S.name||'')+'"></label><div class="row wrap"><button class="primary" data-act="namego">'+t('nmGo')+'</button><button class="link" data-act="nameskip">'+t('nmSkip')+'</button></div></section>';
@@ -1339,6 +1401,7 @@ function render(){
   document.querySelectorAll('#nav button').forEach(b=>{const v=b.dataset.v;b.querySelector('span').textContent=t(v);b.classList.toggle('on',v===view);b.disabled=!S.built&&v!=='setup'});
   renderTimer();
   window.scrollTo(0,keep);
+  coachAuto();
 }
 function updatePreview(){const n=parseTopics(draft.paste).length,el=document.getElementById('d_cnt');if(el)el.textContent=n?t('topicsFound',{n}):t('noTopics')}
 function fmtClock(s){s=Math.max(0,Math.ceil(s));return pad(Math.floor(s/60))+':'+pad(s%60)}
@@ -1585,6 +1648,9 @@ document.addEventListener('click',async e=>{
   else if(a==='hideinstall'){S.hideInstall=true;save();render()}
   else if(a==='doinstall'&&deferred){deferred.prompt();try{await deferred.userChoice}catch(err){}deferred=null;render()}
   else if(a==='howinstall'){openSheet()}
+  else if(a==='cnext'){coach.i++;coachApply(true)}
+  else if(a==='cback'){coach.i=Math.max(0,coach.i-1);coachApply(true)}
+  else if(a==='cclose'||a==='cdone'){coachClose(true)}
   else if(a==='gnext'){gi++;openGuide(gi)}
   else if(a==='gback'){gi=Math.max(0,gi-1);openGuide(gi)}
   else if(a==='closesheet'){if(!S.guideDone){S.guideDone=true;save()}fcs=null;document.getElementById('sheet').classList.remove('on')}
@@ -1598,7 +1664,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;
 window.addEventListener('appinstalled',()=>{deferred=null;S.hideInstall=true;save();render()});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('evd')){if(d.open)EVOPEN.add(d.dataset.k);else EVOPEN.delete(d.dataset.k)}
   if(d.classList&&d.classList.contains('sec')){OPEN.touched=true;document.querySelectorAll('details.sec').forEach(x=>{if(x.open)OPEN.add(x.dataset.sid);else OPEN.delete(x.dataset.sid)})}},true);
-document.getElementById('guidebtn').addEventListener('click',()=>openGuide(0));
+document.getElementById('guidebtn').addEventListener('click',()=>{if(coachPhase())coachStart(0);else openGuide(0)});
 document.getElementById('langbtn').addEventListener('click',()=>{S.lang=S.lang==='ar'?'en':'ar';save();render()});
 document.getElementById('themebtn').addEventListener('click',()=>{S.theme=({auto:'time',time:'light',light:'dark',dark:'auto'})[S.theme]||'auto';save();render();toast(t('theme')+': '+t(({auto:'tAuto',time:'tTime',light:'tLight',dark:'tDark'})[S.theme]))});
 document.querySelectorAll('#nav button').forEach(b=>b.addEventListener('click',()=>{if(b.disabled)return;fadeNext=true;view=b.dataset.v;if(view==='today')selDate=null;if(view==='setup')wz=1;render();window.scrollTo(0,0)}));
