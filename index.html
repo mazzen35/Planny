@@ -601,7 +601,7 @@ function buildPlan(p,subjects,ctx){
         if(r.length)x.e.recap=r;
       });
       Object.values(perWeek).forEach(a=>{
-        const nm=a.filter(x=>!x.e.review),tp=[];nm.forEach(x=>(x.e.topics||[]).forEach(o=>{if(!tp.includes(o))tp.push(o)}));
+        const nm=a.filter(x=>!x.e.review&&!x.e.missed),tp=[];nm.forEach(x=>(x.e.topics||[]).forEach(o=>{if(!tp.includes(o))tp.push(o)}));
         a.forEach(x=>{if(x.e.review)x.e.weekTopics=tp});
       });
     }
@@ -632,7 +632,7 @@ function buildPrompt(o){
 }
 if(false)module.exports={withPace,PACE,TEMPLATES,buildPlan,defaultProfile,resolveSubject,LIB,parseTopics,buildPrompt,weeklyCapacity,weeklyDemand,addDays,dow,fmtTime,windowsFor};
 
-const T={en:{startSess:'Start session',vidT:'Lesson video',vidD:'Opens YouTube for the topic',aiT:'Ask AI',aiD:'Ready request, opens outside',stepsT:'Session steps',daySched:'Today\'s schedule',topicsT:'Topics',vidSearch:'Ready YouTube search',vidSearchNote:'Planny builds the search from the subject and topic, and opens it on YouTube.',courseOpen:'Open the course',vidCourseNote:'A course or playlist link you set once per subject.',vidExt:'Video opens outside the app, in a new tab.',aiBuilt:'The request is built from your subject and topic.',aiPrompt:'The ready request',examsT:'Exam countdown',weekOf:'Week {w} of {n}',allStats:'See all stats',grpLook:'Look & language',grpRem:'Reminders',grpPlan:'My plan',grpData:'Data',grpAbout:'About',
+const T={en:{startSess:'Start session',rvidT:'Quick review video',rvidD:'YouTube review search on topics you studied',raiT:'Quiz me',raiD:'Questions on what you studied',rTopicsT:'Topics to review today',rvidNote:'Short review searches on topics you already studied, not new lessons.',raiNote:'The request asks AI to quiz you and correct your answers.',vidT:'Lesson video',vidD:'Opens YouTube for the topic',aiT:'Ask AI',aiD:'Ready request, opens outside',stepsT:'Session steps',daySched:'Today\'s schedule',topicsT:'Topics',vidSearch:'Ready YouTube search',vidSearchNote:'Planny builds the search from the subject and topic, and opens it on YouTube.',courseOpen:'Open the course',vidCourseNote:'A course or playlist link you set once per subject.',vidExt:'Video opens outside the app, in a new tab.',aiBuilt:'The request is built from your subject and topic.',aiPrompt:'The ready request',examsT:'Exam countdown',weekOf:'Week {w} of {n}',allStats:'See all stats',grpLook:'Look & language',grpRem:'Reminders',grpPlan:'My plan',grpData:'Data',grpAbout:'About',
 app:'Planny',today:'Today',plan:'Plan',progress:'Progress',setup:'Setup',
 dayOf:'Day {i} of {n} · Week {w}',notStarted:'Your plan starts on {d}. Browse the plan, or come back then.',ended:'This day is after the end of your plan.',
 noEvents:'Nothing scheduled for this day.',restDay:'Rest day',pausedDay:'Paused',work:'Work',commute:'including commute',details:'Details',notes:'Your notes',
@@ -693,7 +693,7 @@ explainT:'Learn this topic with AI',explainNote:'Opens an AI chat with a ready r
 remT:'Reminders',remNote:'Planny can notify you 10 minutes before a session, but only while the app is open. For reminders when it is closed, use the calendar file in the Plan tab.',remOn:'Turn on reminders',remOff:'Turn off reminders',remBlocked:'Notifications are blocked in this browser.',remSoon:'Starts in 10 minutes',bkFile:'Download backup file',bkLoad:'Restore from file',bkRem:'It has been a while since your last backup.',bkNow:'Download backup',bkDone:'Backup downloaded.',
 examD:'Exam date (optional)',examLeft:'{n} days left',examB:'Exam',lightOn:'Make this a light day',lightOff:'Light day on, tap to undo',lightNote:'Sessions today are about 40% shorter.',lightB:'Light',rescueBtn:'Rescue this day',rescueT:'Rescue the day',rescueNote:'Unfinished sessions move to the nearest free slots. Nothing is applied until you confirm.',rescueNone:'No free slots in the next three weeks.',rescueGo:'Apply',rescueDone:'Sessions moved.',doneQ:'Time is up. Did you finish?',doneYes:'Done',doneNo:'Not yet',donePlus:'+5 minutes',doneLogged:'Marked done with your actual time.',actSaved:'Actual study time saved.',actMin:'Actually studied {n} min',srcAdd:'Add source',srcEdit:'Edit',srcOpen:'Open source',srcLabel:'Source name',srcUrl:'Link (YouTube, PDF, Drive)',srcSave:'Save source',srcDel:'Delete',srcSaved:'Source saved.',srcDeld:'Source deleted.',srcBad:'The link must start with http',icsOne:'Add to calendar',weakT:'What needs review?',weakNote:'From sessions marked partial or passed unfinished, not a judgment of your level.',weakNone:'Nothing pending right now.',weakH:'Partial',weakM:'Missed',snapT:'Automatic restore points (last 3)',snapRe:'Restore',snapNp:'Before starting over',snapRs:'Before full reset',snapSh:'Before applying a shared plan',snapBk:'Before a restore',snapBld:'Before rebuilding the plan',sylBtn:'Extract and edit topics from the text',sylNote:'Edit or delete any line before saving the subject.',wn5:'Exam dates, light days and rescuing a missed day',wn6:'Topic sources, a smarter timer finish and auto restore points',},
 ar:{
-startSess:'ابدأ الجلسة',vidT:'فيديو الشرح',vidD:'يفتح يوتيوب على الموضوع',aiT:'اسأل AI',aiD:'طلب جاهز يفتح برّه',stepsT:'خطوات الجلسة',daySched:'جدول اليوم',topicsT:'المواضيع',vidSearch:'بحث يوتيوب جاهز',vidSearchNote:'Planny بيبني البحث من اسم المادة والموضوع، ويفتحه على يوتيوب.',courseOpen:'افتح الكورس',vidCourseNote:'لينك كورس أو قائمة تشغيل بتتحدد مرة واحدة لكل مادة.',vidExt:'الفيديو بيفتح برّه التطبيق في تاب جديد.',aiBuilt:'الطلب بيتبني من المادة والموضوع.',aiPrompt:'الطلب الجاهز',examsT:'عدّاد الامتحان',weekOf:'الأسبوع {w} من {n}',allStats:'شوف كل الإحصائيات',grpLook:'المظهر واللغة',grpRem:'التذكير',grpPlan:'خطتي',grpData:'البيانات',grpAbout:'عن التطبيق',app:'Planny',today:'اليوم',plan:'الخطة',progress:'التقدّم',setup:'الإعداد',
+startSess:'ابدأ الجلسة',rvidT:'فيديو مراجعة سريعة',rvidD:'بحث يوتيوب للمراجعة على اللي ذاكرته',raiT:'اختبرني',raiD:'أسئلة على اللي ذاكرته',rTopicsT:'مواضيع المراجعة النهارده',rvidNote:'بحث مراجعة سريعة على مواضيع ذاكرتها قبل كده، مش شرح جديد.',raiNote:'الطلب بيخلي الـAI يسألك ويصحح إجاباتك.',vidT:'فيديو الشرح',vidD:'يفتح يوتيوب على الموضوع',aiT:'اسأل AI',aiD:'طلب جاهز يفتح برّه',stepsT:'خطوات الجلسة',daySched:'جدول اليوم',topicsT:'المواضيع',vidSearch:'بحث يوتيوب جاهز',vidSearchNote:'Planny بيبني البحث من اسم المادة والموضوع، ويفتحه على يوتيوب.',courseOpen:'افتح الكورس',vidCourseNote:'لينك كورس أو قائمة تشغيل بتتحدد مرة واحدة لكل مادة.',vidExt:'الفيديو بيفتح برّه التطبيق في تاب جديد.',aiBuilt:'الطلب بيتبني من المادة والموضوع.',aiPrompt:'الطلب الجاهز',examsT:'عدّاد الامتحان',weekOf:'الأسبوع {w} من {n}',allStats:'شوف كل الإحصائيات',grpLook:'المظهر واللغة',grpRem:'التذكير',grpPlan:'خطتي',grpData:'البيانات',grpAbout:'عن التطبيق',app:'Planny',today:'اليوم',plan:'الخطة',progress:'التقدّم',setup:'الإعداد',
 dayOf:'اليوم {i} من {n} · الأسبوع {w}',notStarted:'خطتك تبدأ يوم {d}. تصفّح الخطة أو ارجع وقتها.',ended:'هذا اليوم بعد نهاية خطتك.',
 noEvents:'مفيش حاجة مجدولة في اليوم ده.',restDay:'يوم راحة',pausedDay:'إيقاف مؤقت',work:'الشغل',commute:'شامل المواصلات',details:'التفاصيل',notes:'ملاحظاتك',
 done:'تم',no:'لم يتم',half:'جزئي',dayDone:'تم {a} من {b}',review:'مراجعة الأسبوع وتمارين',session:'الجلسة {k}',part:'جزء {i} من {n}',
@@ -801,9 +801,11 @@ function vidLang(){return S.videoLang==='en'?'en':S.videoLang==='ar'?'ar':S.lang
 function videoQuery(e){
   const s=e.sub,L=vidLang();if(['quran','qread','habit','workout'].includes(s.kind))return '';
   if(e.det&&e.det[0]&&!e.review){const q=L==='ar'?e.det[0].qa:e.det[0].q;if(q)return q}
-  const tp=(e.review?(e.weekTopics||[]):(e.topics||[])).slice(0,2).map(o=>pick(o,L)).join(' ');
+  if(e.review){const w=(e.weekTopics||[]);return w.length?revQuery(s,w[0],L):''}
+  const tp=(e.topics||[]).slice(0,2).map(o=>pick(o,L)).join(' ');
   return pick(s.name,L)+' '+tp+' '+(L==='ar'?'شرح':'tutorial');
 }
+function revQuery(s,o,L){return pick(s.name,L)+' '+pick(o,L)+' '+(L==='ar'?'مراجعة سريعة ملخص':'quick review summary')}
 function safeUrl(u){u=String(u||'').trim();return /^https?:\/\//i.test(u)?u:''}
 function quizPrompt(e){
   const L=S.lang,tp=(e.weekTopics||e.topics||[]).map(o=>pick(o,L)).join('; '),nm=pick(e.sub.name,L);
@@ -830,8 +832,9 @@ function findEv(P,key){let ev=null;P.days.forEach(d=>d.events.forEach(x=>{if(x.k
 function openSheetHtml(html){const el=document.getElementById('sheet');el.innerHTML='<div class="sh">'+html+'</div>';el.classList.add('on')}
 function vsheetHtml(e){
   const L=S.lang,s=e.sub,vq=videoQuery(e),cl=safeUrl(s.link);
-  let h=sheetTop(t('vidT'))+'<p class="note">'+esc(pick(s.name,L))+' · '+esc(evTitle(e))+'</p>';
-  if(vq)h+='<div class="optc"><div class="ot"><b>'+t('vidSearch')+'</b></div><div class="query">'+esc(vq)+'</div><p class="note">'+t('vidSearchNote')+'</p><a class="btn" href="https://www.youtube.com/results?search_query='+encodeURIComponent(vq)+'" target="_blank" rel="noopener">▶ '+t('yt')+'</a></div>';
+  let h=sheetTop(t(e.review?'rvidT':'vidT'))+'<p class="note">'+esc(pick(s.name,L))+' · '+esc(evTitle(e))+'</p>';
+  if(e.review){const VL=vidLang(),w=(e.weekTopics||[]).slice(0,6);if(w.length){h+='<div class="optc"><div class="ot"><b>'+t('rTopicsT')+'</b></div><p class="note">'+t('rvidNote')+'</p>'+w.map(o=>{const q=revQuery(s,o,VL);return '<div class="row wrap" style="justify-content:space-between;align-items:center;margin:6px 0"><span>'+esc(pick(o,L))+'</span><a class="btn" href="https://www.youtube.com/results?search_query='+encodeURIComponent(q)+'" target="_blank" rel="noopener">▶ '+t('yt')+'</a></div>'}).join('')+'</div>'}}
+  if(vq&&!e.review)h+='<div class="optc"><div class="ot"><b>'+t('vidSearch')+'</b></div><div class="query">'+esc(vq)+'</div><p class="note">'+t('vidSearchNote')+'</p><a class="btn" href="https://www.youtube.com/results?search_query='+encodeURIComponent(vq)+'" target="_blank" rel="noopener">▶ '+t('yt')+'</a></div>';
   if(cl)h+='<div class="optc"><div class="ot"><b>'+t('course')+'</b></div><p class="note">'+t('vidCourseNote')+'</p><a class="btn" href="'+esc(cl)+'" target="_blank" rel="noopener">▶ '+t('courseOpen')+'</a></div>';
   h+='<p class="note">'+t('vidExt')+'</p>';
   return h;
@@ -842,7 +845,7 @@ function asheetHtml(e){
   else{const tp=e.topics.map(o=>pick(o,L)).join('; '),nm=pick(s.name,L);
     pr=L==='ar'?'اشرحلي "'+tp+'" من مادة '+nm+' ببساطة، مع مثال عملي من شغل المحاسبة أو المكتب لو مناسب، وبعدين اديني ٣ أسئلة تدريب وصحّح إجاباتي.':'Explain "'+tp+'" from '+nm+' simply, with a practical office or accounting example if it fits, then give me 3 practice questions and correct my answers.'}
   const eq=encodeURIComponent(pr),a2=(u,l)=>'<a class="btn" href="'+u+'" target="_blank" rel="noopener" data-act="copyq" data-q="'+esc(pr)+'">'+l+'</a>';
-  return sheetTop(t('aiT'))+'<p class="note">'+t('aiBuilt')+'</p><div class="optc"><div class="ot"><b>'+t('aiPrompt')+'</b></div><div class="promptbox">'+esc(pr)+'</div><div class="aibtn">'+a2('https://chatgpt.com/?q='+eq,t('openGPT'))+a2('https://claude.ai/new?q='+eq,t('openClaude'))+a2('https://gemini.google.com/app',t('openGem'))+'</div><p class="note">'+t('explainNote')+'</p></div>';
+  return sheetTop(t(e.review?'raiT':'aiT'))+'<p class="note">'+t(e.review?'raiNote':'aiBuilt')+'</p><div class="optc"><div class="ot"><b>'+t('aiPrompt')+'</b></div><div class="promptbox">'+esc(pr)+'</div><div class="aibtn">'+a2('https://chatgpt.com/?q='+eq,t('openGPT'))+a2('https://claude.ai/new?q='+eq,t('openClaude'))+a2('https://gemini.google.com/app',t('openGem'))+'</div><p class="note">'+t('explainNote')+'</p></div>';
 }
 
 function evDetails(e){
@@ -855,8 +858,8 @@ function evDetails(e){
   const vq=videoQuery(e),cl=safeUrl(s.link),canVid=!!(vq||cl);
   const canAI=['study','lang'].includes(s.kind)&&((!e.review&&e.topics&&e.topics.length)||(e.review&&e.weekTopics&&e.weekTopics.length));
   if(canVid||canAI){h+='<div class="entries">';
-    if(canVid)h+='<button class="entry" data-act="vsheet" data-k="'+esc(e.key)+'"><span class="entic">▶</span><b>'+t('vidT')+'</b><i>'+t('vidD')+'</i></button>';
-    if(canAI)h+='<button class="entry" data-act="asheet" data-k="'+esc(e.key)+'"><span class="entic">✦</span><b>'+t('aiT')+'</b><i>'+t('aiD')+'</i></button>';
+    if(canVid)h+='<button class="entry" data-act="vsheet" data-k="'+esc(e.key)+'"><span class="entic">▶</span><b>'+t(e.review?'rvidT':'vidT')+'</b><i>'+t(e.review?'rvidD':'vidD')+'</i></button>';
+    if(canAI)h+='<button class="entry" data-act="asheet" data-k="'+esc(e.key)+'"><span class="entic">✦</span><b>'+t(e.review?'raiT':'aiT')+'</b><i>'+t(e.review?'raiD':'aiD')+'</i></button>';
     h+='</div>'}
   h+='<p class="lbl">'+t('stepsT')+'</p><ol class="steps2">'+stepsFor(s,e,L).map((x,i)=>'<li><span>'+(i+1)+'</span>'+esc(x.text)+'<em>'+fmtDur(x.min,L)+'</em></li>').join('')+'</ol>';
   if(s.kind==='workout'&&e.topics&&e.topics[0]&&e.topics[0].ex){
@@ -865,6 +868,7 @@ function evDetails(e){
   if(!e.review&&e.topics&&e.topics.length&&['study','lang'].includes(s.kind)){
     h+='<p class="sub">'+t('topicsT')+'</p><ul class="tl">'+e.topics.map(o=>'<li>'+esc(pick(o,L))+srcRow(e,o)+'</li>').join('')+'</ul>';
   }
+  if(e.review&&e.weekTopics&&e.weekTopics.length){h+='<p class="sub">'+t('rTopicsT')+'</p><ul class="tl">'+e.weekTopics.map(o=>'<li>'+esc(pick(o,L))+'</li>').join('')+'</ul>'}
   h+='<label class="fl2">'+t('notes')+'<textarea rows="2" data-note="'+esc(e.key)+'">'+esc(S.notes[e.key]||'')+'</textarea></label>';
   const mk=(v,lab,sym)=>'<button class="mk2 mk-'+v+(justMarked===e.key&&st===v?' stamp':'')+'" data-act="mark" data-k="'+esc(e.key)+'" data-v="'+v+'" aria-pressed="'+(st===v)+'">'+sym+' '+lab+'</button>';
   h+='<div class="marks">'+mk('d',t('done'),'✔')+mk('h',t('half'),'½')+mk('n',t('no'),'✘')+'</div>';
