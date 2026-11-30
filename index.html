@@ -1449,6 +1449,8 @@ const NOTIFIED=new Set();
 function checkReminders(){
   if(!S.notify||!S.built||!('Notification' in window)||Notification.permission!=='granted')return;
   try{const P=getPlan(),day=P.days.find(d=>d.iso===todayISO());if(!day)return;const n=nowMin();
+    {const cm=S.commit&&S.commit[todayISO()],ck='cm'+todayISO();if(cm!==undefined&&!NOTIFIED.has(ck)&&!(S.locked&&S.locked[todayISO()])&&n>=cm-5&&n<=cm+60&&!day.events.some(e=>S.status[e.key]==='d')){NOTIFIED.add(ck);const title='Planny',body=t('cmSet',{x:fmtTime(cm,S.lang)});
+      try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon-192.png',tag:ck}));else new Notification(title,{body,icon:'icon-192.png'})}catch(err){}}}
     day.events.forEach(e=>{const k=e.key;if(S.status[k]==='d'||NOTIFIED.has(k))return;const m=e.start-n;if(m<=10&&m>=0){NOTIFIED.add(k);
       const title=pick(e.sub.name,S.lang),body=t('remSoon')+' · '+evTitle(e);
       try{if(navigator.serviceWorker&&navigator.serviceWorker.controller)navigator.serviceWorker.ready.then(r=>r.showNotification(title,{body,icon:'icon-192.png',tag:k}));else new Notification(title,{body,icon:'icon-192.png'})}catch(err){}}});
